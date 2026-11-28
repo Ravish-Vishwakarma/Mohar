@@ -36,20 +36,16 @@ function App() {
   const [chartRange, setChartRange] = useState<RangeType>("month");
 
   useEffect(() => {
-    fetchData();
+    fetchData().catch((error) => console.error("Failed to fetch data:", error));
   }, []);
 
   async function fetchData() {
-    try {
-      const [tResult, cResult] = await Promise.all([
-        invoke<Transaction[]>("list"),
-        invoke<string[]>("get_categories"),
-      ]);
-      setTransactions(tResult);
-      setCategories(cResult);
-    } catch (error) {
-      console.error("Failed to fetch data:", error);
-    }
+    const [tResult, cResult] = await Promise.all([
+      invoke<Transaction[]>("list"),
+      invoke<string[]>("get_categories"),
+    ]);
+    setTransactions(tResult);
+    setCategories(cResult);
   }
 
   async function handleSaveTransaction(payload: any) {
@@ -61,7 +57,7 @@ function App() {
       }
       setIsDialogOpen(false);
       setEditingTransaction(null);
-      fetchData();
+      await fetchData();
     } catch (error) {
       console.error("Failed to save transaction:", error);
     }
@@ -70,7 +66,7 @@ function App() {
   async function handleDeleteTransaction(id: number) {
     try {
       await invoke("delete", { id });
-      fetchData();
+      await fetchData();
     } catch (error) {
       console.error("Failed to delete transaction:", error);
     }
@@ -80,7 +76,7 @@ function App() {
     if (!name) return;
     try {
       await invoke("add_category", { name });
-      fetchData();
+      await fetchData();
     } catch (error) {
       console.error("Failed to create category:", error);
     }
@@ -89,7 +85,7 @@ function App() {
   async function handleDeleteCategory(name: string) {
     try {
       await invoke("delete_category", { name });
-      fetchData();
+      await fetchData();
     } catch (error) {
       console.error("Failed to delete category:", error);
     }
@@ -285,11 +281,11 @@ function App() {
         <SidebarInset>
           <div className="w-full min-h-screen flex flex-col">
             {/* Custom Title Bar */}
-            <div className="h-10 shrink-0 flex items-center justify-between px-4 border-b bg-background/95 backdrop-blur z-20 draggable-region gap-4 sticky top-0">
+            <div className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-background px-5 draggable-region">
               <div className="flex items-center gap-4 flex-1">
-                <h1 className="text-sm font-semibold capitalize text-muted-foreground">
-                  {activePage}
-                </h1>
+                <div className="min-w-0">
+                  <h1 className="text-sm font-semibold capitalize tracking-tight">{activePage}</h1>
+                </div>
                 {(activePage === "dashboard" || activePage === "graph") && (
                   <FilterPopover
                     filterType={filterType}
@@ -310,37 +306,42 @@ function App() {
             </div>
 
             {/* Main Content */}
-            <div className="flex-1 p-6">
+            <div className="flex-1 px-5 py-7 lg:px-8">
+              <div className="mx-auto w-full max-w-6xl">
               {activePage === "dashboard" && (
-              <Dashboard
-                transactions={filteredTransactions}
-                onEdit={(t) => {
-                  setEditingTransaction(t);
-                  setIsDialogOpen(true);
-                }}
-                onDelete={handleDeleteTransaction}
-                onAddClick={() => {
-                  setEditingTransaction(null);
-                  setIsDialogOpen(true);
-                }}
-                isAnyFilterActive={isAnyFilterActive}
-              />
-            )}
+                <div>
+                  <Dashboard
+                    transactions={filteredTransactions}
+                    onEdit={(t) => {
+                      setEditingTransaction(t);
+                      setIsDialogOpen(true);
+                    }}
+                    onDelete={handleDeleteTransaction}
+                    onAddClick={() => {
+                      setEditingTransaction(null);
+                      setIsDialogOpen(true);
+                    }}
+                    isAnyFilterActive={isAnyFilterActive}
+                  />
+                </div>
+              )}
 
-            {activePage === "graph" && (
-              <Graph
-                last30DaysData={last30DaysData}
-                incomeCategorySpending={incomeCategorySpending}
-                expenseCategorySpending={expenseCategorySpending}
-                monthlyIncomeExpense={monthlyIncomeExpense}
-                balance={balance}
-                chartConfig={chartConfig}
-                colors={COLORS}
-                chartRange={chartRange}
-                onRangeChange={setChartRange}
-                isAnyFilterActive={isAnyFilterActive}
-              />
-            )}
+              {activePage === "graph" && (
+                <div>
+                  <Graph
+                    last30DaysData={last30DaysData}
+                    incomeCategorySpending={incomeCategorySpending}
+                    expenseCategorySpending={expenseCategorySpending}
+                    monthlyIncomeExpense={monthlyIncomeExpense}
+                    balance={balance}
+                    chartConfig={chartConfig}
+                    colors={COLORS}
+                    chartRange={chartRange}
+                    onRangeChange={setChartRange}
+                    isAnyFilterActive={isAnyFilterActive}
+                  />
+                </div>
+              )}
 
               {activePage === "settings" && (
                 <Settings
@@ -348,8 +349,10 @@ function App() {
                   transactions={transactions}
                   onAddCategory={handleCreateCategory}
                   onDeleteCategory={handleDeleteCategory}
+                  onImportComplete={fetchData}
                 />
               )}
+              </div>
             </div>
           </div>
 

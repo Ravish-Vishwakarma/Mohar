@@ -53,28 +53,28 @@ export function AppSidebar({ activePage, onPageChange }: AppSidebarProps) {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="h-16 flex items-center justify-center">
+      <SidebarHeader className="h-[4.5rem] flex items-center justify-center border-b border-sidebar-border">
         <div className="flex items-center gap-2 px-2 w-full group-data-[collapsible=icon]:justify-center">
-          <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg overflow-hidden">
+          <div className="flex aspect-square size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sidebar-accent">
             <img src={appIcon} alt="Mohar Logo" className="size-full object-cover" />
           </div>
           {state === "expanded" && (
-            <span className="truncate font-bold text-lg">Mohar</span>
+            <span className="truncate text-base font-semibold tracking-tight">Mohar</span>
           )}
         </div>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Menu</SidebarGroupLabel>
+        <SidebarGroup className="px-3 py-5">
+          <SidebarGroupLabel className="px-3 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">Workspace</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu className="gap-2">
+            <SidebarMenu className="gap-1">
               {items.map((item) => (
                 <SidebarMenuItem key={item.id}>
                   <SidebarMenuButton 
                     tooltip={item.title} 
                     isActive={activePage === item.id}
                     onClick={() => onPageChange(item.id)}
-                    className={activePage === item.id ? "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground" : ""}
+                    className={activePage === item.id ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-muted-foreground hover:text-foreground"}
                   >
                     <item.icon className="size-4" />
                     <span>{item.title}</span>
@@ -85,7 +85,7 @@ export function AppSidebar({ activePage, onPageChange }: AppSidebarProps) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="flex flex-col gap-2 p-4 group-data-[collapsible=icon]:p-2 items-center">
+      <SidebarFooter className="flex flex-col gap-2 border-t border-sidebar-border p-3 group-data-[collapsible=icon]:p-2 items-center">
         <SidebarMenu>
           <SidebarMenuItem className="w-full">
             <SidebarMenuButton 

@@ -6,6 +6,7 @@ interface CurrencyContextType {
   currency: Currency;
   setCurrency: (currency: Currency) => void;
   symbol: string;
+  formatCurrency: (amount: number) => string;
 }
 
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
@@ -21,6 +22,8 @@ const CURRENCY_SYMBOLS: Record<Currency, string> = {
   CHF: "CHF",
 };
 
+const CURRENCIES = Object.keys(CURRENCY_SYMBOLS) as Currency[];
+
 interface CurrencyProviderProps {
   children: ReactNode;
   defaultCurrency?: Currency;
@@ -33,7 +36,12 @@ export function CurrencyProvider({
   storageKey = "mohar-currency",
 }: CurrencyProviderProps) {
   const [currency, setCurrencyState] = useState<Currency>(
-    () => (localStorage.getItem(storageKey) as Currency) || defaultCurrency
+    () => {
+      const savedCurrency = localStorage.getItem(storageKey);
+      return CURRENCIES.includes(savedCurrency as Currency)
+        ? (savedCurrency as Currency)
+        : defaultCurrency;
+    }
   );
 
   const setCurrency = (newCurrency: Currency) => {
@@ -42,11 +50,17 @@ export function CurrencyProvider({
   };
 
   const symbol = CURRENCY_SYMBOLS[currency];
+  const formatCurrency = (amount: number) =>
+    new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency,
+    }).format(amount);
 
   const value: CurrencyContextType = {
     currency,
     setCurrency,
     symbol,
+    formatCurrency,
   };
 
   return (

@@ -54,7 +54,7 @@ export function Graph({
   onRangeChange,
   isAnyFilterActive,
 }: GraphProps) {
-  const { symbol } = useCurrency();
+  const { formatCurrency } = useCurrency();
 
   const totalIncome = incomeCategorySpending.reduce(
     (acc, curr) => acc + curr.value,
@@ -64,6 +64,10 @@ export function Graph({
     (acc, curr) => acc + curr.value,
     0
   );
+  const expenseTotalLabel = formatCurrency(totalExpenses);
+  const incomeTotalLabel = formatCurrency(totalIncome);
+  const centerAmountFontSize = (value: string) =>
+    Math.max(12, Math.min(24, 200 / value.length));
 
   // Custom tooltip for Balance Trend Chart
   const BalanceTrendTooltip = (props: any) => {
@@ -74,7 +78,7 @@ export function Graph({
         <div className="rounded-lg border border-border bg-card p-2 shadow-md">
           <p className="text-xs font-medium text-foreground">{data.date}</p>
           <p className="text-sm font-semibold text-blue-600 dark:text-blue-400">
-            {symbol}{data.balance.toFixed(2)}
+            {formatCurrency(data.balance)}
           </p>
         </div>
       );
@@ -133,16 +137,6 @@ export function Graph({
               data={last30DaysData}
               margin={{ top: 10, left: 0, right: 10, bottom: 0 }}
             >
-              <defs>
-                <linearGradient id="fillIncome" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="fillExpense" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
-                </linearGradient>
-              </defs>
               <CartesianGrid
                 vertical={false}
                 strokeDasharray="3 3"
@@ -161,34 +155,34 @@ export function Graph({
                 axisLine={false}
                 tickMargin={8}
                 fontSize={12}
-                tickFormatter={(value) => `$${value}`}
+                tickFormatter={(value) => formatCurrency(Number(value))}
               />
               <ChartTooltip
                 cursor={false}
-                content={<ChartTooltipContent indicator="dot" />}
+                content={<ChartTooltipContent indicator="dot" formatter={(value) => formatCurrency(Number(value))} />}
               />
               <Area
                 type="monotone"
                 dataKey="income"
                 stroke="#10b981"
                 strokeWidth={2}
-                fillOpacity={1}
-                fill="url(#fillIncome)"
+                fillOpacity={0.12}
+                fill="#10b981"
               />
               <Area
                 type="monotone"
                 dataKey="expense"
                 stroke="#ef4444"
                 strokeWidth={2}
-                fillOpacity={1}
-                fill="url(#fillExpense)"
+                fillOpacity={0.1}
+                fill="#ef4444"
               />
             </AreaChart>
           </ChartContainer>
         </CardContent>
         <CardFooter className="flex-col items-start gap-2 text-sm border-t pt-4">
           <div className="flex gap-2 font-medium leading-none">
-            Your current net balance is ${balance.toFixed(2)} <TrendingUp
+            Your current net balance is {formatCurrency(balance)} <TrendingUp
               className={
                 balance >= 0 ? "text-emerald-600 dark:text-emerald-400 h-4 w-4" : "text-red-600 dark:text-red-400 h-4 w-4"
               }
@@ -230,11 +224,11 @@ export function Graph({
                   axisLine={false}
                   tickMargin={8}
                   fontSize={12}
-                  tickFormatter={(value) => `$${value}`}
+                  tickFormatter={(value) => formatCurrency(Number(value))}
                 />
                 <ChartTooltip
                   cursor={false}
-                  content={<ChartTooltipContent indicator="dot" />}
+                  content={<ChartTooltipContent indicator="dot" formatter={(value) => formatCurrency(Number(value))} />}
                 />
                 <Bar
                   dataKey="income"
@@ -271,8 +265,8 @@ export function Graph({
             <CardTitle>Expense by Category</CardTitle>
           </CardHeader>
           <CardContent className="flex-1 pb-0">
-            <div className="h-62.5 w-full">
-              <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-62.5">
+            <div className="h-80 w-full">
+              <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-80">
                 <PieChart>
                   <ChartTooltip
                     cursor={false}
@@ -282,8 +276,8 @@ export function Graph({
                     data={expenseCategorySpending}
                     dataKey="value"
                     nameKey="name"
-                    innerRadius={60}
-                    outerRadius={80}
+                    innerRadius={76}
+                    outerRadius={100}
                     strokeWidth={5}
                   >
                     {expenseCategorySpending.map((_entry, index) => (
@@ -305,9 +299,10 @@ export function Graph({
                               <tspan
                                 x={viewBox.cx}
                                 y={viewBox.cy}
-                                className="fill-foreground text-3xl font-bold"
+                                className="fill-foreground font-bold"
+                                style={{ fontSize: `${centerAmountFontSize(expenseTotalLabel)}px` }}
                               >
-                                ${totalExpenses.toLocaleString()}
+                                {expenseTotalLabel}
                               </tspan>
                               <tspan
                                 x={viewBox.cx}
@@ -345,8 +340,8 @@ export function Graph({
             <CardTitle>Income by Category</CardTitle>
           </CardHeader>
           <CardContent className="flex-1 pb-0">
-            <div className="h-62.5 w-full">
-              <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-62.5">
+            <div className="h-80 w-full">
+              <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-80">
                 <PieChart>
                   <ChartTooltip
                     cursor={false}
@@ -356,8 +351,8 @@ export function Graph({
                     data={incomeCategorySpending}
                     dataKey="value"
                     nameKey="name"
-                    innerRadius={60}
-                    outerRadius={80}
+                    innerRadius={76}
+                    outerRadius={100}
                     strokeWidth={5}
                   >
                     {incomeCategorySpending.map((_entry, index) => (
@@ -379,9 +374,10 @@ export function Graph({
                               <tspan
                                 x={viewBox.cx}
                                 y={viewBox.cy}
-                                className="fill-foreground text-3xl font-bold"
+                                className="fill-foreground font-bold"
+                                style={{ fontSize: `${centerAmountFontSize(incomeTotalLabel)}px` }}
                               >
-                                ${totalIncome.toLocaleString()}
+                                {incomeTotalLabel}
                               </tspan>
                               <tspan
                                 x={viewBox.cx}
